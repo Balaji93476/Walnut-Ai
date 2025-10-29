@@ -1,0 +1,408 @@
+# Gmail Registration - Minimal Repository (100% Document Match)
+
+## Repository Structure
+
+```
+gmail-registration/
+├── README.md
+├── package.json
+├── index.html
+└── src/
+    ├── index.js
+    ├── App.js
+    └── GmailRegistration.js
+```
+
+---
+
+## File Contents
+
+### README.md
+
+```markdown
+# Gmail Registration Page
+
+User Story: US-GMAIL-REG-01
+
+## Features
+
+- All required fields with validation
+- Min/Max length enforcement
+- Format validation
+- Age verification (≥13 years)
+- Success message on valid submission
+
+## Installation
+
+```bash
+npm install
+npm start
+```
+
+## Validation Rules
+
+| Field | Min | Max | Rules |
+|-------|-----|-----|-------|
+| First Name | 1 | 30 | Alphabets only |
+| Last Name | 1 | 30 | Alphabets only (optional) |
+| Username | 6 | 30 | Letters, numbers, periods |
+| Password | 8 | 20 | 1 uppercase, 1 lowercase, 1 digit, 1 special char |
+| Confirm Password | 8 | 20 | Must match password |
+| Phone Number | 10 | 15 | Numeric only |
+| Recovery Email | 6 | 50 | Valid email format (optional) |
+| Date of Birth | - | - | Valid date, ≥13 years |
+| Gender | - | - | Required dropdown |
+
+## Test Data
+
+**Valid:**
+- First Name: John
+- Username: john.doe123
+- Password: Test@123
+- Phone: +919876543210
+
+**Invalid:**
+- First Name: John123
+- Username: jo
+- Password: test123
+- Phone: 9876abc543
+```
+
+---
+
+### package.json
+
+```json
+{
+  "name": "gmail-registration",
+  "version": "1.0.0",
+  "description": "Gmail Registration Form - US-GMAIL-REG-01",
+  "main": "index.js",
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "react-scripts": "5.0.1",
+    "tailwindcss": "^3.3.0"
+  }
+}
+```
+
+---
+
+### index.html
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gmail Registration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+```
+
+---
+
+### src/index.js
+
+```javascript
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+```
+
+---
+
+### src/App.js
+
+```javascript
+import React from 'react';
+import GmailRegistration from './GmailRegistration';
+
+function App() {
+  return <GmailRegistration />;
+}
+
+export default App;
+```
+
+---
+
+### src/GmailRegistration.js
+
+```javascript
+import { useState } from 'react';
+
+export default function GmailRegistration() {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    username: '',
+    password: '',
+    confirmPassword: '',
+    phoneNumber: '',
+    recoveryEmail: '',
+    dob: '',
+    gender: ''
+  });
+
+  const [errors, setErrors] = useState({});
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const validateField = (name, value) => {
+    let error = '';
+
+    switch (name) {
+      case 'firstName':
+        if (!value) error = 'First name is required';
+        else if (value.length < 1 || value.length > 30) error = 'Must be 1-30 characters';
+        else if (!/^[A-Za-z]+$/.test(value)) error = 'Alphabets only';
+        break;
+
+      case 'lastName':
+        if (value && (value.length < 1 || value.length > 30)) error = 'Must be 1-30 characters';
+        else if (value && !/^[A-Za-z]+$/.test(value)) error = 'Alphabets only';
+        break;
+
+      case 'username':
+        if (!value) error = 'Username is required';
+        else if (value.length < 6 || value.length > 30) error = 'Must be 6-30 characters';
+        else if (!/^[a-zA-Z0-9.]+$/.test(value)) error = 'Letters, numbers, periods only';
+        break;
+
+      case 'password':
+        if (!value) error = 'Password is required';
+        else if (value.length < 8 || value.length > 20) error = 'Must be 8-20 characters';
+        else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]/.test(value))
+          error = '1 uppercase, 1 lowercase, 1 digit, 1 special character required';
+        break;
+
+      case 'confirmPassword':
+        if (!value) error = 'Confirm password is required';
+        else if (value !== formData.password) error = 'Passwords must match';
+        break;
+
+      case 'phoneNumber':
+        if (!value) error = 'Phone number is required';
+        else if (value.length < 10 || value.length > 15) error = 'Must be 10-15 digits';
+        else if (!/^[+]?[0-9]+$/.test(value)) error = 'Numeric only, country code optional';
+        break;
+
+      case 'recoveryEmail':
+        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+          error = 'Invalid email format';
+        else if (value && (value.length < 6 || value.length > 50))
+          error = 'Must be 6-50 characters';
+        break;
+
+      case 'dob':
+        if (!value) error = 'Date of birth is required';
+        else {
+          const birthDate = new Date(value);
+          const today = new Date();
+          const age = today.getFullYear() - birthDate.getFullYear();
+          const monthDiff = today.getMonth() - birthDate.getMonth();
+          const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate()) ? age - 1 : age;
+          if (actualAge < 13) error = 'Must be at least 13 years old';
+        }
+        break;
+
+      case 'gender':
+        if (!value) error = 'Gender is required';
+        break;
+
+      default:
+        break;
+    }
+
+    return error;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = () => {
+    const newErrors = {};
+    Object.keys(formData).forEach(key => {
+      const error = validateField(key, formData[key]);
+      if (error) newErrors[key] = error;
+    });
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      setIsSubmitted(true);
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setFormData({
+          firstName: '',
+          lastName: '',
+          username: '',
+          password: '',
+          confirmPassword: '',
+          phoneNumber: '',
+          recoveryEmail: '',
+          dob: '',
+          gender: ''
+        });
+        setErrors({});
+      }, 3000);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-2xl mx-auto bg-white p-8 rounded shadow">
+        <h1 className="text-2xl font-bold mb-6">Gmail Registration</h1>
+
+        {isSubmitted && (
+          <div className="mb-4 p-3 bg-green-100 border border-green-400 rounded">
+            Success message displayed upon successful registration
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <div>
+            <label className="block mb-1 font-medium">First Name *</label>
+            <input
+              type="text"
+              name="firstName"
+              value={formData.firstName}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.firstName && <p className="text-red-600 text-sm mt-1">{errors.firstName}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Last Name</label>
+            <input
+              type="text"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.lastName && <p className="text-red-600 text-sm mt-1">{errors.lastName}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Username (Email ID) *</label>
+            <input
+              type="text"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.username && <p className="text-red-600 text-sm mt-1">{errors.username}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Password *</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Confirm Password *</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.confirmPassword && <p className="text-red-600 text-sm mt-1">{errors.confirmPassword}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Phone Number *</label>
+            <input
+              type="tel"
+              name="phoneNumber"
+              value={formData.phoneNumber}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.phoneNumber && <p className="text-red-600 text-sm mt-1">{errors.phoneNumber}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Recovery Email (Optional)</label>
+            <input
+              type="email"
+              name="recoveryEmail"
+              value={formData.recoveryEmail}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.recoveryEmail && <p className="text-red-600 text-sm mt-1">{errors.recoveryEmail}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Date of Birth *</label>
+            <input
+              type="date"
+              name="dob"
+              value={formData.dob}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            />
+            {errors.dob && <p className="text-red-600 text-sm mt-1">{errors.dob}</p>}
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Gender *</label>
+            <select
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded"
+            >
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+            {errors.gender && <p className="text-red-600 text-sm mt-1">{errors.gender}</p>}
+          </div>
+
+          <button
+            onClick={handleSubmit}
+            className="w-full bg-blue-600 text-white p-3 rounded font-medium hover:bg-blue-700"
+          >
+            Submit
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
